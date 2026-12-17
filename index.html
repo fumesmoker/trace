@@ -133,6 +133,7 @@
 <div id="toast"></div>
 <input type="file" id="file" accept="image/*">
 
+<script src="fx.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -228,7 +229,7 @@
   $('edges').onclick = async () => {
     if (!srcURL) return pick();
     S.edges = !S.edges; $('edges').classList.toggle('on', S.edges);
-    img.src = S.edges ? await makeEdges() : srcURL;
+    img.src = S.edges ? (edgeURL || await FX.progress($('edges'), makeEdges(), { done: $('edges').innerHTML })) : srcURL;
     toast(S.edges ? 'Outline mode' : 'Full image'); saveState();
   };
 
@@ -303,6 +304,9 @@
       loadBlob(blob, false);
     } else { render(); }
   })();
+
+  // Lock / grid / outline squash when toggled; reset needs a hold; the main button pulls toward the pointer.
+  FX.init({ squash: '#lock, #gridBtn, #edges', hold: [{ sel: '#reset', ms: 650 }], magnetic: '#hintPick' });
 
   startCam();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
